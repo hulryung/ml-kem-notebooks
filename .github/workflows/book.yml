@@ -13,9 +13,8 @@ jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,7 +51,7 @@ jobs:
           mkdir -p _build/html/ko
           cp -r ko/_build/html/. _build/html/ko/
 
-      - name: Deploy to Vercel (pqc.hulryung.com)
-        run: |
-          cd _build/html
-          npx --yes vercel@latest deploy --prod --yes --token="$VERCEL_TOKEN"
+      # Skipped until the CLOUDFLARE_API_TOKEN secret is set; see README.
+      - name: Deploy to Cloudflare (pqc.hulryung.com)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx --yes wrangler@4.177.0 deploy

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "pqc",
+  "compatibility_date": "2026-12-01",
+  // Static site only: the built book, English at / and Korean at /ko/.
+  "assets": {
+    "directory": "./_build/html",
+    // Keep the .html URLs used by the canonical links and sitemaps.
+    // Directory indexes are rewritten in _extra/_redirects.
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "routes": [{ "pattern": "pqc.hulryung.com", "custom_domain": true }]
+}
