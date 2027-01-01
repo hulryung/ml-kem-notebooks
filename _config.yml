@@ -20,7 +20,7 @@ exclude_patterns:
 
 execute:
   execute_notebooks: cache
-  timeout: 180
+  timeout: 900
   allow_errors: false
 
 repository:
