@@ -42,6 +42,15 @@ Read in sequence — each notebook builds on the previous one.
     jupyter-book build .       # English site in _build/html/
     jupyter-book build ko/     # Korean site in ko/_build/html/
 
+## 🚀 Deploy
+
+https://pqc.hulryung.com/ is served by Cloudflare Workers static assets (`wrangler.jsonc`). After building both books:
+
+    mkdir -p _build/html/ko && cp -R ko/_build/html/. _build/html/ko/
+    npx wrangler@4.177.0 deploy
+
+Pushes to `main` deploy automatically once the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set.
+
 ## 📝 Korean version
 
 한글 버전은 `ko/notebooks/`에 있으며, 코드 셀은 원본과 동일하고 markdown 셀만 번역돼 있습니다. 온라인 책: https://pqc.hulryung.com/ko/
