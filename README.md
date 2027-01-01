@@ -44,12 +44,12 @@ Read in sequence — each notebook builds on the previous one.
 
 ## 🚀 Deploy
 
-https://pqc.hulryung.com/ is served by Cloudflare Workers static assets (`wrangler.jsonc`). After building both books:
+https://pqc.hulryung.com/ is served by Cloudflare Workers static assets (`wrangler.jsonc`). Every push to `main` is built and deployed by Cloudflare Workers Builds; its build command is set on the `pqc` Worker under Settings → Builds.
+
+To deploy by hand after building both books:
 
     mkdir -p _build/html/ko && cp -R ko/_build/html/. _build/html/ko/
     npx wrangler@4.177.0 deploy
-
-Pushes to `main` deploy automatically once the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set.
 
 ## 📝 Korean version
 
