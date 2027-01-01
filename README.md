@@ -13,11 +13,19 @@ The hosted site auto-renders plots, supports cross-notebook navigation, and swit
 
 ## ⚠️ Educational only
 
-This implementation is not constant-time, not side-channel resistant, and has not been validated against NIST Known-Answer Tests. **Do not use for real encryption.**
+This implementation is not constant-time and not side-channel resistant. It passes all 240 of NIST's published ACVP sample vectors for ML-KEM and interoperates with OpenSSL (`tests/test_acvp.py`), but it has had no formal validation or security audit. **Do not use for real encryption.**
 
 ## 🧭 Reading order
 
-Read in sequence — each notebook builds on the previous one.
+22 notebooks in five parts. Read in sequence — each notebook builds on the previous one — or start at Part 2 if you know the basics.
+
+**Part 1 — Prerequisites (optional)**
+
+- `notebooks/00a_why_pqc.ipynb` — the quantum threat and where the migration stands
+- `notebooks/00b_classical_crypto_recap.ipynb` — RSA, ECDH, KEMs and signatures in ten minutes
+- `notebooks/00c_math_toolbox.ipynb` — modular arithmetic, rings, hashes, noise
+
+**Part 2 — Core: building ML-KEM**
 
 1. `notebooks/01_lattice_intro.ipynb` — what is a lattice, why is it hard?
 2. `notebooks/02_toy_lwe.ipynb` — the LWE problem on small numbers
@@ -25,9 +33,28 @@ Read in sequence — each notebook builds on the previous one.
 4. `notebooks/04_polynomial_rings.ipynb` — Z_q[x]/(x^n+1) and NTT
 5. `notebooks/05_ring_lwe.ipynb` — LWE → Ring-LWE → MLWE
 6. `notebooks/06_ml_kem_spec.ipynb` — FIPS 203 implementation walk-through
-7. `notebooks/07_ml_kem_tests.ipynb` — roundtrip tests, size tables, benchmarks
+7. `notebooks/07_ml_kem_tests.ipynb` — NIST test vectors, OpenSSL interop, benchmarks
 8. `notebooks/08_hybrid_kem.ipynb` — X25519 + ML-KEM hybrid key exchange
 9. `notebooks/09_wrap_up.ipynb` — summary and further reading
+
+**Part 3 — Beyond ML-KEM**
+
+- `notebooks/10_signatures_and_friends.ipynb` — ML-DSA, SLH-DSA, HQC
+- `notebooks/11_deployment_and_faq_glossary.ipynb` — deployment status, deadlines, FAQ, glossary
+
+**Part 4 — Quantum Reckoning**
+
+- `notebooks/12_quantum_basics.ipynb` — qubits as vectors
+- `notebooks/13_qft_and_period.ipynb` — the quantum Fourier transform
+- `notebooks/14_shor_breaks_rsa.ipynb` — Shor's algorithm, running
+- `notebooks/15_shor_vs_lattice.ipynb` — why it does not break ML-KEM, and what is still open
+
+**Part 5 — Breaking It for Real**
+
+- `notebooks/16_lll_basis_reduction.ipynb` — LLL
+- `notebooks/17_bkz_and_scaling.ipynb` — BKZ
+- `notebooks/18_primal_attack_on_lwe.ipynb` — recovering a toy LWE secret
+- `notebooks/19_ml_kem_parameters_and_estimator.ipynb` — what attacking real ML-KEM would cost
 
 ## 🛠 Run locally
 

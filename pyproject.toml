@@ -1,13 +1,13 @@
 [project]
 name = "pqc-edu"
-version = "1.0.0"
+version = "1.1.0"
 description = "Educational implementation of lattice-based post-quantum cryptography"
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
     "matplotlib>=3.8",
     "jupyter>=1.0",
-    "cryptography>=42",
+    "cryptography>=48",
 ]
 
 [project.optional-dependencies]
@@ -24,3 +24,6 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["pqc_edu*"]
+
+[tool.setuptools.package-data]
+pqc_edu = ["vectors/*"]

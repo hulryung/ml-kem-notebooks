@@ -24,16 +24,17 @@ def sample_uniform(rho: bytes, i: int, j: int, q: int = Q, n: int = N) -> Poly:
     """FIPS 203 Algorithm 7 SampleNTT.
 
     Squeezes SHAKE128(rho || j || i) and rejection-samples 12-bit values
-    less than q. Over-squeezes generously; falls back to re-squeezing if
-    n samples are not produced.
+    less than q. About 1% of the time 504 bytes are not enough; hashlib cannot
+    continue a squeeze, so we then restart from a longer prefix of the stream.
     """
     seed = rho + bytes([j, i])  # FIPS 203 order
     out = np.zeros(n, dtype=np.int64)
     count = 0
-    length = 504  # 3 shake128 blocks; plenty for q=3329 rejection
+    length = 504  # 3 shake128 blocks; enough ~99% of the time for q=3329
     while count < n:
         buf = hashlib.shake_128(seed).digest(length)
         idx = 0
+        count = 0  # buf starts at byte 0 again, so earlier samples are redone
         while idx + 3 <= len(buf) and count < n:
             b0 = buf[idx]; b1 = buf[idx + 1]; b2 = buf[idx + 2]
             idx += 3
