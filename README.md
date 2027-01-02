@@ -81,3 +81,7 @@ To deploy by hand after building both books:
 ## 📝 Korean version
 
 한글 버전은 `ko/notebooks/`에 있으며, 코드 셀은 원본과 동일하고 markdown 셀만 번역돼 있습니다. 온라인 책: https://pqc.hulryung.com/ko/
+
+## 📄 License
+
+The code and the book text are released under the [MIT License](LICENSE). The NIST test vectors in `pqc_edu/vectors/` are covered by the [NIST notice](pqc_edu/vectors/README.md#nist-notice) instead.
