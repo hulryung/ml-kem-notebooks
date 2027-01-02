@@ -1,7 +1,8 @@
 """FIPS 203 ML-KEM. Algorithms cross-referenced in docstrings.
 
-This file implements the K-PKE inner scheme first; the ML-KEM wrapper
-(with the Fujisaki-Okamoto transform) is added in the next task.
+This file implements the K-PKE inner scheme first, then the ML-KEM wrapper
+(with the Fujisaki-Okamoto transform). tests/test_acvp.py checks both against
+NIST's published ACVP test vectors.
 
 Design notes:
 - All polynomials live in R_q = Z_q[x]/(x^n+1) (see pqc_edu.polyring).
@@ -92,7 +93,9 @@ class KPKEKeys:
 def k_pke_keygen(params: MLKEMParams, d_seed: bytes) -> KPKEKeys:
     """FIPS 203 Algorithm 13 K-PKE.KeyGen."""
     assert len(d_seed) == 32
-    g = hashlib.sha3_512(d_seed).digest()
+    # FIPS 203 appends the byte k for domain separation between parameter sets.
+    # (Round-3 Kyber and the 2023 draft hashed d alone.)
+    g = hashlib.sha3_512(d_seed + bytes([params.k])).digest()
     rho, sigma = g[:32], g[32:]
     # Matrix A: k x k polys, each uniform in R_q, NTT domain
     A_hat = [[sample_uniform(rho, i, j) for j in range(params.k)] for i in range(params.k)]
@@ -195,8 +198,26 @@ def _ml_kem_keygen_from_seeds(params: MLKEMParams, d: bytes, z: bytes) -> Tuple[
 
 
 def ml_kem_keygen(params: MLKEMParams) -> Tuple[bytes, bytes]:
-    """Algorithm 16 ML-KEM.KeyGen."""
+    """Algorithm 19 ML-KEM.KeyGen."""
     return _ml_kem_keygen_from_seeds(params, _os.urandom(32), _os.urandom(32))
+
+
+def check_encapsulation_key(params: MLKEMParams, ek: bytes) -> bool:
+    """FIPS 203 §7.2 encapsulation key check: right length, all coefficients < q."""
+    if len(ek) != params.ek_bytes:
+        return False
+    # Decode the raw 12-bit values; any value in [q, 4095] is a malformed key.
+    raw = byte_decode(ek[:-32], 12, N, params.k, 1 << 12)
+    return all(int(p.coeffs.max()) < Q for p in raw)
+
+
+def check_decapsulation_key(params: MLKEMParams, dk: bytes) -> bool:
+    """FIPS 203 §7.3 decapsulation key check: right length, embedded H(ek) is correct."""
+    if len(dk) != 768 * params.k + 96:
+        return False
+    ek = dk[384 * params.k : 768 * params.k + 32]
+    h_ek = dk[768 * params.k + 32 : 768 * params.k + 64]
+    return hashlib.sha3_256(ek).digest() == h_ek
 
 
 def _ml_kem_encaps_from_seed(params: MLKEMParams, ek: bytes, m: bytes) -> Tuple[bytes, bytes]:
@@ -209,17 +230,23 @@ def _ml_kem_encaps_from_seed(params: MLKEMParams, ek: bytes, m: bytes) -> Tuple[
 
 
 def ml_kem_encaps(params: MLKEMParams, ek: bytes) -> Tuple[bytes, bytes]:
-    """Algorithm 17 ML-KEM.Encaps."""
+    """Algorithm 20 ML-KEM.Encaps. Raises ValueError on a malformed key."""
+    if not check_encapsulation_key(params, ek):
+        raise ValueError("invalid encapsulation key")
     return _ml_kem_encaps_from_seed(params, ek, _os.urandom(32))
 
 
 def ml_kem_decaps(params: MLKEMParams, dk: bytes, ct: bytes) -> bytes:
-    """Algorithm 18 ML-KEM.Decaps.
+    """Algorithm 21 ML-KEM.Decaps. Raises ValueError on malformed inputs.
 
     FO-transform rejection branch: if re-encryption disagrees, return a
     pseudo-random shared secret derived from z and the ciphertext rather
     than a bogus key. This makes decryption failure indistinguishable.
     """
+    if len(ct) != params.ct_bytes:
+        raise ValueError("invalid ciphertext length")
+    if not check_decapsulation_key(params, dk):
+        raise ValueError("invalid decapsulation key")
     dk_pke_len = 384 * params.k
     ek_len = params.ek_bytes
     dk_pke = dk[:dk_pke_len]
@@ -232,6 +259,6 @@ def ml_kem_decaps(params: MLKEMParams, dk: bytes, ct: bytes) -> bytes:
     ct_prime = k_pke_encrypt(params, ek, m_prime, r_prime)
     if ct == ct_prime:
         return K_prime
-    # Implicit rejection: return pseudo-random K = SHAKE256(z || ct, 32)
+    # Implicit rejection: return pseudo-random K = J(z || ct) = SHAKE256(z || ct, 32)
     h = hashlib.shake_256(); h.update(z + ct)
     return h.digest(32)
